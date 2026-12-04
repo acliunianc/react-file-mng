@@ -24,8 +24,8 @@ React 文件管理器组件，支持列表/网格视图、拖拽移动、上传�
 npm install react-file-mng
 ```
 
-> **样式隔离**：本组件的所有 Tailwind 类名都带 `fm-` 前缀，并关闭了 `preflight`，
-> 因此不会与宿主项目的 Tailwind 类名互相污染。使用时记得引入样式：
+> **样式隔离**：本组件的所有 Tailwind 类名都带 `fm-` 前缀，且所有样式都嵌套在
+> `.file-mng` 作用域内，因此不会与宿主项目的 Tailwind 类名互相污染。使用时记得引入样式：
 
 ```tsx
 import "react-file-mng/index.css";
@@ -114,6 +114,53 @@ export default function App() {
 `rename` / `remove` / `paste` / `move` / `createFolder` 等业务函数由使用方自行实现，
 本项目只负责视图与交互编排——组件内部**不会**修改你传入的 `files`。
 
+## 图标
+
+内置扩展名图标表**默认开启**，常见文件类型会自动显示对应图标，无需自己找图标：
+
+```tsx
+// 零配置，直接享受类型图标
+<FileManager files={files} openedKey="/" />
+```
+
+覆盖约 130 个扩展名，按类型区分图标与颜色：图片、视频、音频、PDF、文档、
+表格、演示、压缩包、代码、纯文本、字体、可执行、数据库、镜像、密钥、配置等。
+图标取自 `@heroicons/react`（本库依赖，无需额外安装）。
+
+优先级从高到低：
+
+```
+customIcons 命中  →  自定义图标
+  ↓ 未命中
+defaultIcons=true →  内置扩展名表
+  ↓ 未命中
+兜底              →  图片 / 蓝色文档图标
+```
+
+关闭内置表（退回旧的两级兜底，`customIcons` 仍然生效）：
+
+```tsx
+<FileManager files={files} openedKey="/" defaultIcons={false} />
+```
+
+自定义图标（可与内置表共存，命中时覆盖内置图标）：
+
+```tsx
+<FileManager
+  files={files}
+  openedKey="/"
+  customIcons={[
+    { extension: ["psd", "ai"], render: (file) => <MyDesignIcon name={file.name} /> },
+  ]}
+/>
+```
+
+也可以直接复用内置数据：
+
+```tsx
+import { defaultIconPresets, getDefaultIconPreset, hasDefaultIcon } from "react-file-mng";
+```
+
 ## 快捷键
 
 | 快捷键 | 功能 | 说明 |
@@ -140,7 +187,8 @@ export default function App() {
 | contextMenuItems    |      | 自定义右键菜单                                   |          | ([`MenuItem`](#MenuItem)｜[`SeparatorItem`](#SeparatorItem))[]       |
 | actionRef           |      | 命令式 API                                       |          | `MutableRefObject<FileManagerAction \| undefined>`                   |
 | style               |      | 容器样式                                         |          | `CSSProperties`                                                      |
-| customIcons         |      | 自定义图标                                       |          | `CustomIcon[]`                                                       |
+| customIcons         |      | 自定义图标（优先级高于内置图标表）               |          | `CustomIcon[]`                                                       |
+| defaultIcons        |      | 是否启用内置扩展名图标表，默认 `true`            |          | `boolean`                                                            |
 | onNavigate          |      | 进入文件夹 / 地址栏跳转                          |          | `(file: FileItem \| null, path: string) => Promise<any>`             |
 | onDoubleClickItem   |      | 双击任意项                                       |          | `(file: FileItem \| null, path: string) => Promise<any>`             |
 | onPaste             |      | 粘贴（复制 → 粘贴）                              |          | `(to: FileItem, files: FileItem[]) => Promise<any>`                  |
@@ -240,6 +288,12 @@ interface SeparatorItem {
 | 错误处理 | 所有异常被静默吞掉 | 新增 `onError` 统一回调 |
 | `actionRef.setCurrentFolder` | 支持 | 已移除（当前目录由 `openedKey` 驱动） |
 | 依赖 | 打包 `moment`、`uuid`、`classnames` | 全部移除，产物体积减少约 65% |
+| 样式隔离 | 全局 Tailwind，可能与宿主冲突 | 全部类名加 `fm-` 前缀并嵌套在 `.file-mng` 内 |
+| 文件图标 | 仅区分「图片 / 其他文档」 | 新增内置扩展名图标表（默认开启） |
+
+> **样式隔离**：2.x 起所有样式都带 `fm-` 前缀并限定在 `.file-mng` 作用域内，
+> 因此不会污染宿主页面。但如果你此前用无前缀的类名（如 `.flex`）去覆盖组件内部样式，
+> 2.x 中将不再生效 —— 请改用 `fm-*` 类名，或直接定制公开钩子 `.file-mng`。
 
 ## Development
 
