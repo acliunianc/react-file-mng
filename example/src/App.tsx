@@ -1,6 +1,7 @@
 ﻿import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import {
   FileManager,
+  type CustomIcon,
   type FileItem,
   type FileManagerAction,
   type MenuItems,
@@ -105,6 +106,28 @@ export default function App() {
   // 组件库的 disabled 回调只拿到 (selectedItems, currentFolder, item)，
   // 拿不到 actions，所以「粘贴」的可用性由页面自己维护
   const [clipboardAvailable, setClipboardAvailable] = useState(false);
+
+  /* ---------------- 图标：默认表 / 自定义 / 关闭 ---------------- */
+  // 默认开启内置扩展名图标表，这里提供一个开关便于对比
+  const [useDefaultIcons, setUseDefaultIcons] = useState(true);
+
+  // 自定义图标优先级高于内置表：这里故意用 .xyz 覆盖，验证「自定义赢」
+  const customIcons = useMemo<CustomIcon[]>(
+    () => [
+      {
+        extension: ["xyz"],
+        render: () => (
+          <span
+            data-testid="custom-xyz-icon"
+            style={{ fontSize: 16, lineHeight: 1 }}
+          >
+            🧪
+          </span>
+        ),
+      },
+    ],
+    []
+  );
 
   const contextMenuItems = useMemo<MenuItems>(
     () => [
@@ -319,6 +342,14 @@ export default function App() {
         <h2 className="card-title">
           组件实例
           <span className="tag">{viewMode === "list" ? "list" : "grid"}</span>
+          <label style={{ marginLeft: 12, fontSize: 12, cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={useDefaultIcons}
+              onChange={(e) => setUseDefaultIcons(e.target.checked)}
+            />{" "}
+            使用内置扩展名图标
+          </label>
         </h2>
         <div className="fm-host">
           <FileManager
@@ -327,6 +358,8 @@ export default function App() {
             defaultViewMode={viewMode}
             actionRef={actionRef}
             contextMenuItems={contextMenuItems}
+            customIcons={customIcons}
+            defaultIcons={useDefaultIcons}
             onNavigate={onNavigate}
             onDoubleClickItem={onDoubleClickItem}
             onRename={onRename}
