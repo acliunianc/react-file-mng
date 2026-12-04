@@ -1,7 +1,17 @@
-@layer file-mng {
-  .file-mng {
-    @tailwind base;
-    @tailwind components;
-    @tailwind utilities;
-  }
+/*
+ * 样式作用域
+ * ------------------------------------------------------------------
+ * 用 .file-mng 包裹所有 Tailwind 输出，让 base 层的 * 变量块只作用于组件内部，
+ * 不污染宿主页面。
+ *
+ * 这里刻意不使用 @layer：
+ *   未分层（unlayered）样式的优先级高于任何 @layer 内的样式。
+ *   一旦用 @layer 包裹，宿主页面里一条普通的 `div { display: block }`
+ *   甚至 Tailwind reset 的 `*,:before,:after { ... }` 都能压过组件库，
+ *   导致组件外观在真实项目中随机失效。
+ */
+.file-mng {
+  @tailwind base;
+  @tailwind components;
+  @tailwind utilities;
 }
