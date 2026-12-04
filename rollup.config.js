@@ -14,19 +14,21 @@ export default [
       format: "esm",
       sourcemap: true,
     },
-    external: ["react", "react-dom"],
+    // 必须用正则把 react/jsx-runtime 一起 external，
+    // 否则 React 的开发版 jsx runtime 会被整段打进产物
+    external: [/^react($|\/)/, /^react-dom($|\/)/],
     plugins: [
       clear({
         targets: ["dist"],
       }),
       postcss({
-        extract: true, // 将 CSS 提取到生成 JS 文件的同一位置，但扩展名 .css
-        minimize: true, // 是否压缩 CSS
-        inject: false, // 将 CSS 注入 <head>，当 extract：true 时它总是 false
-        sourceMap: true, // 是否生成 source map
-        modules: false, // 启用 CSS 模块或为 postcss-modules 设置选项
+        extract: true,
+        minimize: true,
+        inject: false,
+        sourceMap: true,
+        modules: false,
         config: {
-          path: "./postcss.config.cjs", // 指定 postcss 配置文件的路径
+          path: "./postcss.config.cjs",
           ctx: {},
         },
       }),
@@ -40,12 +42,13 @@ export default [
             declaration: true,
             declarationDir: "./dist",
           },
-          exclude: ["**/*.test.*", "**/*.spec.*"],
+          exclude: ["**/*.test.*", "**/*.spec.*", "**/__tests__/**"],
         },
       }),
       babel({
         exclude: "node_modules/**",
         babelHelpers: "bundled",
+        presets: ["@babel/preset-react"],
       }),
       terser(),
     ],

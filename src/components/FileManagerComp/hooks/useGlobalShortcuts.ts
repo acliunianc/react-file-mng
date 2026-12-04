@@ -1,113 +1,122 @@
-import { useContext, useEffect, useMemo, type RefObject } from "react";
-import { Actions, type MenuItem, type MenuItems } from "../ContextMenu";
-import { FileManagerContext } from "../context/FileManagerContext";
+import { useEffect, useMemo } from "react";
+import type { RefObject } from "react";
+import type { Actions, FileItem, MenuItem, MenuItems } from "../types";
+import { getShortcutFromEvent, normalizeShortcut } from "../../../utils";
 
-// 辅助函数：从键盘事件生成快捷键字符串
-const getShortcutFromEvent = (e: KeyboardEvent): string => {
-  const parts: string[] = [];
+const NON_TEXT_INPUT_TYPES = new Set([
+  "checkbox",
+  "radio",
+  "button",
+  "submit",
+  "reset",
+  "range",
+  "file",
+  "color",
+  "image",
+]);
 
-  if (e.ctrlKey) parts.push("ctrl");
-  if (e.shiftKey) parts.push("shift");
-  if (e.altKey) parts.push("alt");
-
-  // 特殊键处理
-  const key = e.key.toLowerCase();
-  if (key !== "control" && key !== "shift" && key !== "alt") {
-    parts.push(key);
-  }
-
-  return parts.sort().join("+");
-};
-
-// 辅助函数：标准化快捷键格式
-const normalizeShortcut = (shortcut: string): string => {
-  return shortcut
-    .split("+")
-    .map((key) => key.trim().toLowerCase())
-    .sort()
-    .join("+");
-};
-
-/** 判断事件目标是否是可编辑元素（输入框、文本域、可编辑区域），此时应保留浏览器默认的快捷键行为（如 Ctrl+A 全选文字） */
-function isEditableTarget(target: EventTarget | null): boolean {
+/** 事件目标是否是可编辑元素（输入框、文本域、可编辑区域） */
+export const isEditableTarget = (target: EventTarget | null): boolean => {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
+
   const tagName = target.tagName;
+
   if (tagName === "INPUT") {
-    const type = (target as HTMLInputElement).type;
-    // 非文本类 input（如 checkbox/radio/range）不处理文本选择，允许快捷键生效
-    return !["checkbox", "radio", "button", "submit", "reset", "range", "file", "color"].includes(
-      type
-    );
+    const type = (target as HTMLInputElement).type.toLowerCase();
+
+    return !NON_TEXT_INPUT_TYPES.has(type);
   }
-  return tagName === "TEXTAREA" || tagName === "SELECT";
-}
 
-/** 判断是否应在当前文件管理器实例内响应快捷键（仅当页面可见且事件目标在容器内时拦截，避免影响用户其他区域、缓存、后台页等默认行为） */
-function shouldHandleShortcut(
-  e: KeyboardEvent,
+  return (
+    tagName === "TEXTAREA" ||
+    tagName === "SELECT" ||
+    Boolean((target as HTMLElement).closest("[contenteditable='true']"))
+  );
+};
+
+/** 判断快捷键是否应在当前实例内响应 */
+const shouldHandleShortcut = (
+  event: KeyboardEvent,
   containerRef?: RefObject<HTMLDivElement | null>
-): boolean {
+): boolean => {
   if (document.visibilityState !== "visible") return false;
-  // 在输入框/文本域/可编辑区域内，不拦截快捷键，保留原生行为
-  if (isEditableTarget(e.target)) return false;
+  // 输入框内保留浏览器原生行为（Ctrl+A 全选文字、Delete 删字符等）
+  if (isEditableTarget(event.target)) return false;
+
   if (!containerRef?.current) return true;
-  const target = e.target as Node | null;
-  if (!target) return false;
-  return containerRef.current.contains(target);
+
+  return containerRef.current.contains(event.target as Node);
+};
+
+export interface UseGlobalShortcutsConfig {
+  items: MenuItems;
+  /** 传给菜单项 onClick 的上下文 */
+  context: {
+    selectedItems: FileItem[];
+    currentFolder: FileItem;
+    actions: Actions;
+  };
+  enabled?: boolean;
+  /** 容器 ref；传入时仅当事件目标在容器内且页面可见时才拦截快捷键 */
+  containerRef?: RefObject<HTMLDivElement | null>;
+  /** 需要跳过的 menuItem.key（例如正在重命名时禁用 Delete / F2） */
+  skipKeys?: string[];
 }
 
-export const useGlobalShortcuts = (config: {
-  items: MenuItems;
-  actions: Actions;
-  enabled: boolean;
-  /** 文件管理器根 ref；传入时仅当事件目标在容器内且页面可见时才拦截快捷键，否则不阻止默认行为 */
-  containerRef?: RefObject<HTMLDivElement | null>;
-}) => {
-  const { items: menuItems, enabled, actions, containerRef } = config;
-  const { selectedItems, currentFolder } = useContext(FileManagerContext);
-  // 合并并提取所有有效的快捷键配置
+/**
+ * 全局快捷键。
+ * 与右键菜单渲染完全解耦：即使 `disabledContextMenu` 关闭了菜单，快捷键依然可用。
+ */
+export const useGlobalShortcuts = ({
+  items,
+  context,
+  enabled = true,
+  containerRef,
+  skipKeys,
+}: UseGlobalShortcutsConfig) => {
+  const { selectedItems, currentFolder, actions } = context;
+
   const shortcutMap = useMemo(() => {
     const map = new Map<string, MenuItem>();
 
-    // 处理菜单项并提取快捷键
-    const processMenuItems = (items: MenuItems) => {
-      items.forEach((item) => {
-        if (item.type === "separator") return;
+    for (const item of items) {
+      if ("type" in item && item.type === "separator") continue;
 
-        const { shortcut, onClick, disabled } = item;
+      const menuItem = item as MenuItem;
 
-        const _disabled =
-          typeof disabled === "function"
-            ? disabled(selectedItems, currentFolder, item)
-            : disabled;
-        if (shortcut && onClick && !_disabled) {
-          // 标准化快捷键格式
-          const normalizedShortcut = normalizeShortcut(shortcut);
-          map.set(normalizedShortcut, item);
-        }
-      });
-    };
+      if (!menuItem.shortcut || !menuItem.onClick) continue;
+      if (skipKeys?.includes(menuItem.key)) continue;
 
-    // 处理单项
-    processMenuItems(menuItems);
+      const disabled =
+        typeof menuItem.disabled === "function"
+          ? menuItem.disabled(selectedItems, currentFolder, menuItem)
+          : menuItem.disabled;
+
+      if (disabled) continue;
+
+      map.set(normalizeShortcut(menuItem.shortcut), menuItem);
+    }
 
     return map;
-  }, [menuItems, selectedItems, currentFolder]);
+  }, [items, selectedItems, currentFolder, skipKeys]);
 
   useEffect(() => {
     if (!enabled) return;
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const shortcut = getShortcutFromEvent(e);
-      const item = shortcutMap.get(shortcut);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const item = shortcutMap.get(getShortcutFromEvent(event));
+
       if (!item?.onClick) return;
-      if (!shouldHandleShortcut(e, containerRef)) return;
-      e.preventDefault();
-      item?.onClick(selectedItems, currentFolder, item, actions!);
+      if (!shouldHandleShortcut(event, containerRef)) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      item.onClick(selectedItems, currentFolder, item, actions);
     };
 
     window.addEventListener("keydown", handleKeyDown);
+
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [enabled, shortcutMap, selectedItems, currentFolder, actions, containerRef]);
 };

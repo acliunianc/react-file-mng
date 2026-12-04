@@ -1,6 +1,6 @@
 {
   "name": "react-file-mng",
-  "version": "1.1.25",
+  "version": "2.0.0",
   "description": "Components for file management",
   "repository": {
     "type": "git",
@@ -20,7 +20,9 @@
     "./index.css": "./dist/index.css"
   },
   "keywords": [
-    "file-manager"
+    "file-manager",
+    "react",
+    "file-explorer"
   ],
   "files": [
     "dist"
@@ -28,9 +30,19 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "rollup -c -w",
-    "build": "rollup -c"
+    "build": "rollup -c",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "prepublishOnly": "pnpm check && pnpm build"
   },
   "peerDependencies": {
     "react": ">=16.8.0",
@@ -44,9 +56,15 @@
     "@rollup/plugin-node-resolve": "^15.0.0",
     "@rollup/plugin-terser": "^0.4.4",
     "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
     "autoprefixer": "^10.4.20",
-    "classnames": "^2.5.1",
+    "eslint": "^8.57.0",
+    "eslint-plugin-react": "^7.34.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
     "postcss": "^8.4.49",
+    "prettier": "^3.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "rollup": "^3.25.0",
@@ -54,11 +72,10 @@
     "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-typescript2": "^0.35.0",
     "tailwindcss": "^3.4.15",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "vitest": "^1.6.0"
   },
   "dependencies": {
-    "@heroicons/react": "^2.2.0",
-    "moment": "^2.30.1",
-    "uuid": "^11.0.3"
+    "@heroicons/react": "^2.2.0"
   }
 }

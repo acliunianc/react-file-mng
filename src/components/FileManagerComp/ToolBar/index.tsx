@@ -1,260 +1,151 @@
 import {
   ArrowLeftIcon,
+  ArrowPathIcon,
   ArrowRightIcon,
   ArrowUpIcon,
   HomeIcon,
-  ArrowPathIcon,
   ListBulletIcon,
   Squares2X2Icon,
 } from "@heroicons/react/24/outline";
-import React, { FC, useContext, useMemo } from "react";
-import { v4 } from "uuid";
+import React, { useMemo } from "react";
+import { useFileData } from "../context/FileDataContext";
+import { useNavigation } from "../context/NavigationContext";
+import { useUi } from "../context/UiContext";
 import AddressBar from "../AddressBar";
-import { FileManagerContext } from "../context/FileManagerContext";
-import type { FileItem, ViewMode } from "../types";
+import type { FileItem, ToolBarToolRender } from "../types";
 
 export interface ToolBarProps {
-  onNavigate?: (file: FileItem | null, path: string) => Promise<any>;
-  onReload?: (file: FileItem) => Promise<any>;
-  toolBarToolRender?: (params: {
-    actions: {
-      viewMode: ViewMode;
-      setViewMode: (mode: ViewMode) => void;
-    };
-    doms: React.FunctionComponent<any>[];
-  }) => React.ReactNode;
+  onReload?: (file: FileItem) => Promise<unknown>;
+  toolBarToolRender?: ToolBarToolRender;
 }
 
-const ToolBar: React.FC<ToolBarProps> = ({
-  onNavigate,
-  onReload,
-  toolBarToolRender,
-}) => {
-  const {
-    path,
-    setPath,
-    viewMode,
-    setViewMode,
-    setCurrentHistory,
-    root,
-    historyStack,
-    setHistoryStack,
-    getHistoryIndex,
-    flatRealFiles,
-    currentFolder,
-  } = useContext(FileManagerContext);
+const ToolButton: React.FC<{
+  title: string;
+  disabled?: boolean;
+  onClick: () => void;
+  active?: boolean;
+  children: React.ReactNode;
+}> = ({ title, disabled, onClick, active, children }) => (
+  <button
+    type="button"
+    title={title}
+    aria-label={title}
+    aria-pressed={active}
+    disabled={disabled}
+    className={[
+      "rounded-md p-1.5 hover:bg-gray-100",
+      active ? "bg-gray-100" : "",
+      disabled ? "cursor-not-allowed opacity-50" : "",
+    ]
+      .filter(Boolean)
+      .join(" ")}
+    onClick={onClick}
+  >
+    {children}
+  </button>
+);
 
-  const handleToolBarNavigate = async (path: string) => {
-    // 在打平的realFiles中查找该路径
-    const _currentFolder = flatRealFiles.find(item => item.path === path);
-    if (!_currentFolder) {
-      try {
-        onNavigate?.(null, path);
-      } catch (error) {
-        // TODO:暂时什么都不做
-      }
-      return;
-    }
+const ToolBar: React.FC<ToolBarProps> = ({ onReload, toolBarToolRender }) => {
+  const { folderByPath, currentFolder, root } = useFileData();
+  const { path, canGoBack, canGoForward, goBack, goForward, navigate } =
+    useNavigation();
+  const { viewMode, setViewMode } = useUi();
 
-    try {
-      await onNavigate?.(_currentFolder, path);
-      setPath(_currentFolder.path);
-      const newHistory = {
-        path: _currentFolder.path,
-        id: v4(),
-        record: _currentFolder,
-      };
-      setCurrentHistory(newHistory);
-      setHistoryStack(prev => [...prev, newHistory]);
-    } catch (error) {
-      // TODO:暂时什么都不做
-    }
+  const canGoHome = path !== root.path;
+  const canGoUp = Boolean(currentFolder.parent);
+
+  // 默认工具按钮。只有在使用自定义渲染时才通过 doms 暴露出去
+  const doms = useMemo<React.FunctionComponent[]>(() => {
+    const ReloadView: React.FunctionComponent = () => (
+      <ToolButton title="刷新" onClick={() => void onReload?.(currentFolder)}>
+        <ArrowPathIcon className="h-5 w-5" />
+      </ToolButton>
+    );
+
+    const GridView: React.FunctionComponent = () => (
+      <ToolButton
+        title="网格视图"
+        active={viewMode === "grid"}
+        onClick={() => setViewMode("grid")}
+      >
+        <Squares2X2Icon className="h-5 w-5" />
+      </ToolButton>
+    );
+
+    const ListView: React.FunctionComponent = () => (
+      <ToolButton
+        title="列表视图"
+        active={viewMode === "list"}
+        onClick={() => setViewMode("list")}
+      >
+        <ListBulletIcon className="h-5 w-5" />
+      </ToolButton>
+    );
+
+    return [ReloadView, GridView, ListView];
+  }, [currentFolder, onReload, viewMode, setViewMode]);
+
+  const handleGoUp = async () => {
+    const parent = currentFolder.parent;
+
+    if (!parent) return;
+
+    await navigate(parent, parent.path);
   };
 
-  const canGoBack = useMemo(
-    () => historyStack.length > 0 && getHistoryIndex() > 0,
-    [historyStack, getHistoryIndex]
-  );
-  const canGoForward = useMemo(
-    () =>
-      historyStack.length > 0 && getHistoryIndex() < historyStack.length - 1,
-    [historyStack, getHistoryIndex]
-  );
-  const canGoHome = useMemo(() => path !== root.path, [path, root]);
-  const canGoUp = useMemo(() => path !== root.path, [path, root]);
-
-  const handleToolBarGoBack = async () => {
-    // 后退
-    const index = getHistoryIndex();
-    const prevHistory = historyStack[index - 1];
-    if (!prevHistory) return;
-    try {
-      await onNavigate?.(prevHistory.record, prevHistory.path);
-      setPath(prevHistory.path);
-      setCurrentHistory(prevHistory);
-    } catch (error) {}
+  const handleGoHome = async () => {
+    await navigate(root, root.path);
   };
 
-  const handleToolBarGoForward = async () => {
-    // 前进
-    const index = getHistoryIndex();
-    const nextHistory = historyStack[index + 1];
-    if (!nextHistory) return;
-    try {
-      await onNavigate?.(nextHistory.record, nextHistory.path);
-      setPath(nextHistory.path);
-      setCurrentHistory(nextHistory);
-    } catch (error) {}
-  };
-
-  const handleToolBarGoUp = async () => {
-    const parentFolder = currentFolder.parent;
-    if (!parentFolder) return;
-    const newHistory = {
-      path: parentFolder.path,
-      id: v4(),
-      record: parentFolder,
-    };
-    try {
-      await onNavigate?.(parentFolder, parentFolder.path);
-      setCurrentHistory(newHistory);
-      setHistoryStack(prev => [...prev, newHistory]);
-      setPath(parentFolder!.path);
-    } catch (error) {}
-  };
-
-  const handleToolBarGoHome = async () => {
-    try {
-      await onNavigate?.(root, root.path);
-      setPath(root.path);
-      const newHistory = {
-        path: root.path,
-        id: v4(),
-        record: root,
-      };
-      setCurrentHistory(newHistory);
-      setHistoryStack(prev => [...prev, newHistory]);
-    } catch (error) {}
-  };
-
-  const ReloadButton: FC<any> = () => (
-    <button
-      type="button"
-      className="p-1.5 rounded-md hover:bg-gray-100"
-      onClick={() => onReload?.(currentFolder)}
-      title="刷新"
-    >
-      <ArrowPathIcon className="w-5 h-5" />
-    </button>
-  );
-
-  const GridViewButton: FC<any> = () => (
-    <button
-      type="button"
-      className={`p-1.5 rounded-md hover:bg-gray-100 ${
-        viewMode === "grid" && "bg-gray-100"
-      }`}
-      onClick={() => setViewMode("grid")}
-      title="网格视图"
-    >
-      <Squares2X2Icon className="w-5 h-5" />
-    </button>
-  );
-
-  const ListViewButton: FC<any> = () => (
-    <button
-      type="button"
-      className={`p-1.5 rounded-md hover:bg-gray-100 ${
-        viewMode === "list" && "bg-gray-100"
-      }`}
-      onClick={() => setViewMode("list")}
-      title="列表视图"
-    >
-      <ListBulletIcon className="w-5 h-5" />
-    </button>
-  );
-
-  const innerToolBarToolRender = toolBarToolRender
-    ? toolBarToolRender
-    : () => (
-        <>
-          <ReloadButton />
-          <GridViewButton />
-          <ListViewButton />
-        </>
-      );
+  const custom = toolBarToolRender?.({
+    actions: { viewMode, setViewMode },
+    doms,
+  });
 
   return (
-    <div
-      className="flex items-center gap-2 p-2"
-      // onClick={(e) => e.stopPropagation()}
-    >
+    <div className="flex items-center gap-2 p-2">
       <div className="flex items-center gap-1">
-        <button
-          type="button"
-          className={`p-1.5 rounded-md hover:bg-gray-100 ${
-            !canGoBack && "opacity-50 cursor-not-allowed"
-          }`}
-          onClick={handleToolBarGoBack}
-          disabled={!canGoBack}
-          title="后退"
-        >
-          <ArrowLeftIcon className="w-5 h-5" />
-        </button>
-        <button
-          type="button"
-          className={`p-1.5 rounded-md hover:bg-gray-100 ${
-            !canGoForward && "opacity-50 cursor-not-allowed"
-          }`}
-          onClick={handleToolBarGoForward}
-          disabled={!canGoForward}
+        <ToolButton title="后退" disabled={!canGoBack} onClick={() => void goBack()}>
+          <ArrowLeftIcon className="h-5 w-5" />
+        </ToolButton>
+        <ToolButton
           title="前进"
+          disabled={!canGoForward}
+          onClick={() => void goForward()}
         >
-          <ArrowRightIcon className="w-5 h-5" />
-        </button>
-        <button
-          type="button"
-          className={`p-1.5 rounded-md hover:bg-gray-100 ${
-            !canGoUp && "opacity-50 cursor-not-allowed"
-          }`}
-          onClick={handleToolBarGoUp}
+          <ArrowRightIcon className="h-5 w-5" />
+        </ToolButton>
+        <ToolButton
+          title="上一级"
           disabled={!canGoUp}
-          title="向上"
+          onClick={() => void handleGoUp()}
         >
-          <ArrowUpIcon className="w-5 h-5" />
-        </button>
-        <button
-          type="button"
-          className={`p-1.5 rounded-md hover:bg-gray-100 ${
-            !canGoHome && "opacity-50 cursor-not-allowed"
-          }`}
-          onClick={handleToolBarGoHome}
-          disabled={!canGoHome}
+          <ArrowUpIcon className="h-5 w-5" />
+        </ToolButton>
+        <ToolButton
           title="主页"
+          disabled={!canGoHome}
+          onClick={() => void handleGoHome()}
         >
-          <HomeIcon className="w-5 h-5" />
-        </button>
+          <HomeIcon className="h-5 w-5" />
+        </ToolButton>
       </div>
 
-      <div className="flex-1 mx-2">
+      <div className="mx-2 flex-1">
         <AddressBar
           path={path}
-          onNavigate={handleToolBarNavigate}
-          folders={flatRealFiles}
+          folders={Array.from(folderByPath.values())}
+          onNavigate={(targetPath) => {
+            void navigate(folderByPath.get(targetPath) ?? null, targetPath);
+          }}
         />
       </div>
 
       <div className="flex items-center gap-1">
-        {/* 可以增加自定义的render */}
-        {innerToolBarToolRender?.({
-          actions: {
-            viewMode,
-            setViewMode,
-          },
-          doms: [ReloadButton, GridViewButton, ListViewButton],
-        })}
+        {custom ?? doms.map((Dom, index) => <Dom key={index} />)}
       </div>
     </div>
   );
 };
+
 export default ToolBar;

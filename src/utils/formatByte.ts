@@ -1,8 +1,16 @@
+/** 把字节数格式化为易读字符串 */
 export const formatByte = (bytes: number | string): string => {
   const bytesNum = Number(bytes);
-  if (bytesNum === 0) return "0 B";
-  const k = 1024;
-  const sizes = ["B", "KB", "MB", "GB", "TB"];
-  const i = Math.floor(Math.log(bytesNum) / Math.log(k));
-  return `${parseFloat((bytesNum / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
+
+  if (!Number.isFinite(bytesNum) || bytesNum <= 0) return "0 B";
+
+  const units = ["B", "KB", "MB", "GB", "TB", "PB"];
+  const base = 1024;
+  const exponent = Math.min(
+    Math.floor(Math.log(bytesNum) / Math.log(base)),
+    units.length - 1
+  );
+  const value = bytesNum / Math.pow(base, exponent);
+
+  return `${parseFloat(value.toFixed(2))} ${units[exponent]}`;
 };

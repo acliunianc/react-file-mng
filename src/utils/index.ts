@@ -1,3 +1,11 @@
-export { deepFind } from "./deepFind";
+export { deepFind, deepMap, flattenTree, createTreeIndex } from "./tree";
+export { normalizePath, joinPath, getParentPath, isSameOrNestedPath } from "./path";
+export { getExtension } from "./extension";
 export { formatByte } from "./formatByte";
+export { formatDate, formatDateTime, toTimestamp } from "./date";
 export { isImageExtension } from "./isImageExtension";
+export { createId } from "./id";
+export { cn } from "./cn";
+export { normalizeShortcut, getShortcutFromEvent } from "./shortcut";
+export { resolveFileExtension, findCustomIcon } from "./icon";
+export { sortFileItems } from "./sort";
