@@ -10,19 +10,19 @@ const DropZone: React.FC<DropZoneProps> = ({ active }) => {
 
   return (
     <div
-      className="absolute inset-0 bg-blue-500/10 backdrop-blur-[1px] z-50
-                    flex items-center justify-center"
+      className="fm-absolute fm-inset-0 fm-bg-blue-500/10 fm-backdrop-blur-[1px] fm-z-50
+                    fm-flex fm-items-center fm-justify-center"
     >
       <div
-        className="bg-white/90 rounded-lg shadow-lg p-6
-                    flex flex-col items-center gap-3
-                    border-2 border-dashed border-blue-500"
+        className="fm-bg-white/90 fm-rounded-lg fm-shadow-lg fm-p-6
+                    fm-flex fm-flex-col fm-items-center fm-gap-3
+                    fm-border-2 fm-border-dashed fm-border-blue-500"
       >
-        <CloudArrowUpIcon className="w-12 h-12 text-blue-500" />
-        <div className="text-lg font-medium text-gray-700">
+        <CloudArrowUpIcon className="fm-w-12 fm-h-12 fm-text-blue-500" />
+        <div className="fm-text-lg fm-font-medium fm-text-gray-700">
           拖放文件或文件夹到这里
         </div>
-        <div className="text-sm text-gray-500">释放鼠标以开始上传</div>
+        <div className="fm-text-sm fm-text-gray-500">释放鼠标以开始上传</div>
       </div>
     </div>
   );

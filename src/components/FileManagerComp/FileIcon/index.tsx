@@ -18,7 +18,7 @@ export const FileIcon: React.FC<FileIconProps> = ({
   if (file.type === "folder") {
     return (
       <FolderIcon
-        className={variant === "list" ? "h-5 w-5 text-yellow-500" : "text-yellow-400"}
+        className={variant === "list" ? "fm-h-5 fm-w-5 fm-text-yellow-500" : "fm-text-yellow-400"}
       />
     );
   }
@@ -35,7 +35,7 @@ export const FileIcon: React.FC<FileIconProps> = ({
         <img
           src={file.previewImage}
           alt={file.name}
-          className="h-12 w-12 object-cover"
+          className="fm-h-12 fm-w-12 fm-object-cover"
         />
       );
     }
@@ -49,7 +49,7 @@ export const FileIcon: React.FC<FileIconProps> = ({
 
   return (
     <DocumentIcon
-      className={variant === "list" ? "h-5 w-5 text-blue-500" : undefined}
+      className={variant === "list" ? "fm-h-5 fm-w-5 fm-text-blue-500" : undefined}
     />
   );
 };

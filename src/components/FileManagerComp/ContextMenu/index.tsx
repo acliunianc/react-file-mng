@@ -76,23 +76,23 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
       role="menu"
       aria-hidden={!position}
       className={cn(
-        "fixed z-50 min-w-52 rounded-lg border bg-white py-1 shadow-lg",
-        !position && "pointer-events-none"
+        "fm-fixed fm-z-50 fm-min-w-52 fm-rounded-lg fm-border fm-bg-white fm-py-1 fm-shadow-lg",
+        !position && "fm-pointer-events-none"
       )}
       style={style}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <div className="w-full px-4 py-1.5 text-left text-xs text-gray-500">
+      <div className="fm-w-full fm-px-4 fm-py-1.5 fm-text-left fm-text-xs fm-text-gray-500">
         选中 {selectedItems.length} 项
       </div>
-      <div className="my-1 h-px bg-gray-200" role="separator" />
+      <div className="fm-my-1 fm-h-px fm-bg-gray-200" role="separator" />
 
       {items.map((item, index) => {
         if ("type" in item && item.type === "separator") {
           return (
             <div
               key={`separator-${index}`}
-              className="my-1 h-px bg-gray-200"
+              className="fm-my-1 fm-h-px fm-bg-gray-200"
               role="separator"
             />
           );
@@ -109,11 +109,11 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
             aria-disabled={disabled}
             disabled={disabled}
             className={cn(
-              "flex w-full items-center justify-between px-4 py-1.5 text-left",
-              menuItem.danger ? "text-red-600" : "text-gray-700",
+              "fm-flex fm-w-full fm-items-center fm-justify-between fm-px-4 fm-py-1.5 fm-text-left",
+              menuItem.danger ? "fm-text-red-600" : "fm-text-gray-700",
               disabled
-                ? "cursor-not-allowed !text-gray-400"
-                : "hover:bg-gray-100"
+                ? "fm-cursor-not-allowed !fm-text-gray-400"
+                : "hover:fm-bg-gray-100"
             )}
             onClick={() => {
               if (disabled) return;
@@ -122,9 +122,9 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
               onClose();
             }}
           >
-            <span className="flex-grow">{menuItem.label}</span>
+            <span className="fm-flex-grow">{menuItem.label}</span>
             {menuItem.shortcut && (
-              <span className="ml-4 flex-shrink-0 text-xs text-gray-400">
+              <span className="fm-ml-4 fm-flex-shrink-0 fm-text-xs fm-text-gray-400">
                 {menuItem.shortcut}
               </span>
             )}

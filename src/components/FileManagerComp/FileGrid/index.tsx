@@ -59,9 +59,9 @@ const FileGrid: React.FC<FileViewProps> = ({
   };
 
   return (
-    <div className="flex h-full w-full flex-col">
-      <div className="flex-grow basis-0 overflow-y-auto" role="listbox" aria-label="文件列表">
-        <div className="flex flex-wrap gap-4 p-4">
+    <div className="fm-flex fm-h-full fm-w-full fm-flex-col">
+      <div className="fm-flex-grow fm-basis-0 fm-overflow-y-auto" role="listbox" aria-label="文件列表">
+        <div className="fm-flex fm-flex-wrap fm-gap-4 fm-p-4">
           {currentChildren.map((file) => {
             const isSelected = selectedIdSet.has(file.id);
             const isCut = cutIdSet.has(file.id);
@@ -76,13 +76,13 @@ const FileGrid: React.FC<FileViewProps> = ({
                 aria-selected={isSelected}
                 tabIndex={0}
                 className={cn(
-                  "flex w-28 flex-shrink-0 cursor-pointer select-none flex-col items-center rounded p-2 transition-colors",
-                  isSelected ? "bg-blue-100" : "hover:bg-gray-50",
-                  isCut && "opacity-50",
-                  draggingIdSet.has(file.id) && "opacity-40",
+                  "fm-flex fm-w-28 fm-flex-shrink-0 fm-cursor-pointer fm-select-none fm-flex-col fm-items-center fm-rounded fm-p-2 fm-transition-colors",
+                  isSelected ? "fm-bg-blue-100" : "hover:fm-bg-gray-50",
+                  isCut && "fm-opacity-50",
+                  draggingIdSet.has(file.id) && "fm-opacity-40",
                   dragOverId === file.id &&
                     file.type === "folder" &&
-                    "ring-2 ring-blue-400"
+                    "fm-ring-2 fm-ring-blue-400"
                 )}
                 onClick={(event) => {
                   event.stopPropagation();
@@ -104,7 +104,7 @@ const FileGrid: React.FC<FileViewProps> = ({
                 onDrop={(event) => handleDrop(event, file)}
                 onDragEnd={handleDragEnd}
               >
-                <div className="mb-2 flex h-12 w-12 items-center justify-center text-[36px] leading-9">
+                <div className="fm-mb-2 fm-flex fm-h-12 fm-w-12 fm-items-center fm-justify-center fm-text-[36px] fm-leading-9">
                   <FileIcon
                     file={file}
                     customIcons={customIcons}
@@ -113,10 +113,10 @@ const FileGrid: React.FC<FileViewProps> = ({
                 </div>
 
                 {isRenaming ? (
-                  <div className="w-full truncate">
+                  <div className="fm-w-full fm-truncate">
                     <RenameInput
                       defaultValue={file.name}
-                      className="w-full rounded border px-2 outline-none"
+                      className="fm-w-full fm-rounded fm-border fm-px-2 fm-outline-none"
                       onCommit={async (value) => {
                         setRenamingId(null);
                         await onRename?.(file, value);
@@ -125,7 +125,7 @@ const FileGrid: React.FC<FileViewProps> = ({
                     />
                   </div>
                 ) : (
-                  <div className="w-full truncate text-center text-sm">
+                  <div className="fm-w-full fm-truncate fm-text-center fm-text-sm">
                     {file.name}
                   </div>
                 )}
@@ -134,14 +134,14 @@ const FileGrid: React.FC<FileViewProps> = ({
           })}
 
           {currentChildren.length === 0 && (
-            <div className="flex h-24 w-full items-center justify-center text-sm text-gray-400">
+            <div className="fm-flex fm-h-24 fm-w-full fm-items-center fm-justify-center fm-text-sm fm-text-gray-400">
               此文件夹为空
             </div>
           )}
         </div>
       </div>
 
-      <span className="flex-shrink-0 basis-0 ps-1 text-xs text-gray-500">
+      <span className="fm-flex-shrink-0 fm-basis-0 fm-ps-1 fm-text-xs fm-text-gray-500">
         {currentFolder.children?.length ?? 0} 个项目，选中 {selectedItems.length} 个项目
       </span>
     </div>

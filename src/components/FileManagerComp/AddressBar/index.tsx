@@ -132,7 +132,7 @@ const AddressBar: React.FC<AddressBarProps> = ({ path, folders, onNavigate }) =>
     selectedIndex >= 0 ? `address-option-${selectedIndex}` : undefined;
 
   return (
-    <div className="relative flex-1">
+    <div className="fm-relative fm-flex-1">
       <input
         ref={inputRef}
         type="text"
@@ -150,7 +150,7 @@ const AddressBar: React.FC<AddressBarProps> = ({ path, folders, onNavigate }) =>
         aria-controls="address-listbox"
         aria-activedescendant={activeOptionId}
         aria-label="路径"
-        className="w-full rounded border bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="fm-w-full fm-rounded fm-border fm-bg-white fm-px-3 fm-py-1.5 fm-text-sm focus:fm-outline-none focus:fm-ring-2 focus:fm-ring-blue-500"
         placeholder="输入路径或搜索文件夹..."
       />
 
@@ -159,10 +159,10 @@ const AddressBar: React.FC<AddressBarProps> = ({ path, folders, onNavigate }) =>
           ref={dropdownRef}
           id="address-listbox"
           role="listbox"
-          className="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-md border bg-white shadow-lg"
+          className="fm-absolute fm-left-0 fm-right-0 fm-top-full fm-z-50 fm-mt-1 fm-max-h-60 fm-overflow-y-auto fm-rounded-md fm-border fm-bg-white fm-shadow-lg"
         >
           {suggestions.length === 0 ? (
-            <div className="px-3 py-2 text-sm text-gray-500">
+            <div className="fm-px-3 fm-py-2 fm-text-sm fm-text-gray-500">
               没有找到匹配的文件夹
             </div>
           ) : (
@@ -174,24 +174,24 @@ const AddressBar: React.FC<AddressBarProps> = ({ path, folders, onNavigate }) =>
                 data-active={index === selectedIndex}
                 tabIndex={-1}
                 className={cn(
-                  "flex cursor-pointer items-center px-3 py-2 transition-colors",
-                  index === selectedIndex ? "bg-blue-50 text-blue-700" : "hover:bg-gray-100"
+                  "fm-flex fm-cursor-pointer fm-items-center fm-px-3 fm-py-2 fm-transition-colors",
+                  index === selectedIndex ? "fm-bg-blue-50 fm-text-blue-700" : "hover:fm-bg-gray-100"
                 )}
                 onClick={() => commit(folder.path)}
                 onMouseEnter={() => setSelectedIndex(index)}
               >
                 <FolderIcon
                   className={cn(
-                    "mr-2 h-4 w-4",
-                    index === selectedIndex ? "text-blue-500" : "text-yellow-500"
+                    "fm-mr-2 fm-h-4 fm-w-4",
+                    index === selectedIndex ? "fm-text-blue-500" : "fm-text-yellow-500"
                   )}
                 />
-                <div className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm">{folder.name}</span>
+                <div className="fm-flex fm-min-w-0 fm-flex-col">
+                  <span className="fm-truncate fm-text-sm">{folder.name}</span>
                   <span
                     className={cn(
-                      "truncate text-xs",
-                      index === selectedIndex ? "text-blue-500" : "text-gray-500"
+                      "fm-truncate fm-text-xs",
+                      index === selectedIndex ? "fm-text-blue-500" : "fm-text-gray-500"
                     )}
                   >
                     {folder.path}

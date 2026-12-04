@@ -22,10 +22,10 @@ export interface FileViewProps {
 }
 
 const COLUMNS: { field: SortField; label: string; width: string }[] = [
-  { field: "name", label: "名称", width: "flex-1" },
-  { field: "type", label: "类型", width: "w-32" },
-  { field: "size", label: "大小", width: "w-32" },
-  { field: "modifiedDate", label: "修改日期", width: "w-40" },
+  { field: "name", label: "名称", width: "fm-flex-1" },
+  { field: "type", label: "类型", width: "fm-w-32" },
+  { field: "size", label: "大小", width: "fm-w-32" },
+  { field: "modifiedDate", label: "修改日期", width: "fm-w-40" },
 ];
 
 const FileList: React.FC<FileViewProps> = ({
@@ -87,10 +87,10 @@ const FileList: React.FC<FileViewProps> = ({
   };
 
   return (
-    <div className="flex h-full w-full flex-col">
+    <div className="fm-flex fm-h-full fm-w-full fm-flex-col">
       {/* 表头 */}
-      <div className="sticky top-0 flex flex-shrink-0 basis-0 items-center border-b bg-white px-4 py-2 font-medium text-gray-500">
-        <div className="w-6" aria-hidden />
+      <div className="fm-sticky fm-top-0 fm-flex fm-flex-shrink-0 fm-basis-0 fm-items-center fm-border-b fm-bg-white fm-px-4 fm-py-2 fm-font-medium fm-text-gray-500">
+        <div className="fm-w-6" aria-hidden />
         {COLUMNS.map(({ field, label, width }) => (
           <div
             key={field}
@@ -104,7 +104,7 @@ const FileList: React.FC<FileViewProps> = ({
             }
             tabIndex={0}
             className={cn(
-              "flex cursor-pointer select-none items-center gap-1 rounded py-1 hover:bg-gray-50",
+              "fm-flex fm-cursor-pointer fm-select-none fm-items-center fm-gap-1 fm-rounded fm-py-1 hover:fm-bg-gray-50",
               width
             )}
             onClick={() => toggleSort(field)}
@@ -118,16 +118,16 @@ const FileList: React.FC<FileViewProps> = ({
             <span>{label}</span>
             {sortConfig.field === field &&
               (sortConfig.direction === "asc" ? (
-                <ChevronUpIcon className="h-4 w-4" aria-hidden />
+                <ChevronUpIcon className="fm-h-4 fm-w-4" aria-hidden />
               ) : (
-                <ChevronDownIcon className="h-4 w-4" aria-hidden />
+                <ChevronDownIcon className="fm-h-4 fm-w-4" aria-hidden />
               ))}
           </div>
         ))}
       </div>
 
       {/* 文件列表 */}
-      <div className="flex-grow basis-0 overflow-y-auto" role="listbox" aria-label="文件列表">
+      <div className="fm-flex-grow fm-basis-0 fm-overflow-y-auto" role="listbox" aria-label="文件列表">
         {currentChildren.map((file) => {
           const isSelected = selectedIdSet.has(file.id);
           const isCut = cutIdSet.has(file.id);
@@ -142,13 +142,13 @@ const FileList: React.FC<FileViewProps> = ({
               tabIndex={0}
               aria-label={file.name}
               className={cn(
-                "flex cursor-pointer select-none items-center px-4 py-2 transition-colors",
-                isSelected ? "bg-blue-100" : "hover:bg-gray-50",
-                isCut && "opacity-50",
-                draggingIdSet.has(file.id) && "opacity-40",
+                "fm-flex fm-cursor-pointer fm-select-none fm-items-center fm-px-4 fm-py-2 fm-transition-colors",
+                isSelected ? "fm-bg-blue-100" : "hover:fm-bg-gray-50",
+                isCut && "fm-opacity-50",
+                draggingIdSet.has(file.id) && "fm-opacity-40",
                 dragOverId === file.id &&
                   file.type === "folder" &&
-                  "bg-blue-50 ring-2 ring-inset ring-blue-400"
+                  "fm-bg-blue-50 fm-ring-2 fm-ring-inset fm-ring-blue-400"
               )}
               onClick={(event) => {
                 event.stopPropagation();
@@ -168,15 +168,15 @@ const FileList: React.FC<FileViewProps> = ({
               onDrop={(event) => handleDrop(event, file)}
               onDragEnd={handleDragEnd}
             >
-              <div className="flex h-6 w-6 items-center justify-center">
+              <div className="fm-flex fm-h-6 fm-w-6 fm-items-center fm-justify-center">
                 <FileIcon file={file} customIcons={customIcons} />
               </div>
 
               {isRenaming ? (
-                <div className="flex-1 truncate ps-2 pe-12">
+                <div className="fm-flex-1 fm-truncate fm-ps-2 fm-pe-12">
                   <RenameInput
                     defaultValue={file.name}
-                    className="w-full rounded border px-2 outline-none"
+                    className="fm-w-full fm-rounded fm-border fm-px-2 fm-outline-none"
                     onCommit={async (value) => {
                       setRenamingId(null);
                       await onRename?.(file, value);
@@ -185,18 +185,18 @@ const FileList: React.FC<FileViewProps> = ({
                   />
                 </div>
               ) : (
-                <div className="flex-1 truncate px-2">{file.name}</div>
+                <div className="fm-flex-1 fm-truncate fm-px-2">{file.name}</div>
               )}
 
-              <div className="w-32 text-gray-500">
+              <div className="fm-w-32 fm-text-gray-500">
                 {file.type === "folder" ? "文件夹" : file.extension?.toUpperCase() || "文件"}
               </div>
-              <div className="w-32 text-gray-500">
+              <div className="fm-w-32 fm-text-gray-500">
                 {file.type === "folder"
                   ? "-"
                   : formatByte(Number.isFinite(Number(file.size)) ? Number(file.size) : 0)}
               </div>
-              <div className="w-40 text-gray-500">
+              <div className="fm-w-40 fm-text-gray-500">
                 {formatDateTime(file.modifiedDate)}
               </div>
             </div>
@@ -204,13 +204,13 @@ const FileList: React.FC<FileViewProps> = ({
         })}
 
         {currentChildren.length === 0 && (
-          <div className="flex h-24 items-center justify-center text-sm text-gray-400">
+          <div className="fm-flex fm-h-24 fm-items-center fm-justify-center fm-text-sm fm-text-gray-400">
             此文件夹为空
           </div>
         )}
       </div>
 
-      <span className="flex-shrink-0 basis-0 ps-1 text-xs text-gray-500">
+      <span className="fm-flex-shrink-0 fm-basis-0 fm-ps-1 fm-text-xs fm-text-gray-500">
         {currentFolder.children?.length ?? 0} 个项目，选中 {selectedItems.length} 个项目
       </span>
     </div>

@@ -462,12 +462,12 @@ const FileManagerComp = ({
               }}
               {...dragBindings}
             >
-              <div className="flex-shrink-0">
+              <div className="fm-flex-shrink-0">
                 <ToolBar onReload={onReload} toolBarToolRender={toolBarToolRender} />
               </div>
 
               <div
-                className="flex-grow basis-0 overflow-hidden"
+                className="fm-flex-grow fm-basis-0 fm-overflow-hidden"
                 onContextMenu={(event) => {
                   event.preventDefault();
                   setContextMenu({ x: event.clientX, y: event.clientY });

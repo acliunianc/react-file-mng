@@ -33,9 +33,9 @@ const ToolButton: React.FC<{
     aria-pressed={active}
     disabled={disabled}
     className={[
-      "rounded-md p-1.5 hover:bg-gray-100",
-      active ? "bg-gray-100" : "",
-      disabled ? "cursor-not-allowed opacity-50" : "",
+      "fm-rounded-md fm-p-1.5 hover:fm-bg-gray-100",
+      active ? "fm-bg-gray-100" : "",
+      disabled ? "fm-cursor-not-allowed fm-opacity-50" : "",
     ]
       .filter(Boolean)
       .join(" ")}
@@ -58,7 +58,7 @@ const ToolBar: React.FC<ToolBarProps> = ({ onReload, toolBarToolRender }) => {
   const doms = useMemo<React.FunctionComponent[]>(() => {
     const ReloadView: React.FunctionComponent = () => (
       <ToolButton title="刷新" onClick={() => void onReload?.(currentFolder)}>
-        <ArrowPathIcon className="h-5 w-5" />
+        <ArrowPathIcon className="fm-h-5 fm-w-5" />
       </ToolButton>
     );
 
@@ -68,7 +68,7 @@ const ToolBar: React.FC<ToolBarProps> = ({ onReload, toolBarToolRender }) => {
         active={viewMode === "grid"}
         onClick={() => setViewMode("grid")}
       >
-        <Squares2X2Icon className="h-5 w-5" />
+        <Squares2X2Icon className="fm-h-5 fm-w-5" />
       </ToolButton>
     );
 
@@ -78,7 +78,7 @@ const ToolBar: React.FC<ToolBarProps> = ({ onReload, toolBarToolRender }) => {
         active={viewMode === "list"}
         onClick={() => setViewMode("list")}
       >
-        <ListBulletIcon className="h-5 w-5" />
+        <ListBulletIcon className="fm-h-5 fm-w-5" />
       </ToolButton>
     );
 
@@ -103,35 +103,35 @@ const ToolBar: React.FC<ToolBarProps> = ({ onReload, toolBarToolRender }) => {
   });
 
   return (
-    <div className="flex items-center gap-2 p-2">
-      <div className="flex items-center gap-1">
+    <div className="fm-flex fm-items-center fm-gap-2 fm-p-2">
+      <div className="fm-flex fm-items-center fm-gap-1">
         <ToolButton title="后退" disabled={!canGoBack} onClick={() => void goBack()}>
-          <ArrowLeftIcon className="h-5 w-5" />
+          <ArrowLeftIcon className="fm-h-5 fm-w-5" />
         </ToolButton>
         <ToolButton
           title="前进"
           disabled={!canGoForward}
           onClick={() => void goForward()}
         >
-          <ArrowRightIcon className="h-5 w-5" />
+          <ArrowRightIcon className="fm-h-5 fm-w-5" />
         </ToolButton>
         <ToolButton
           title="上一级"
           disabled={!canGoUp}
           onClick={() => void handleGoUp()}
         >
-          <ArrowUpIcon className="h-5 w-5" />
+          <ArrowUpIcon className="fm-h-5 fm-w-5" />
         </ToolButton>
         <ToolButton
           title="主页"
           disabled={!canGoHome}
           onClick={() => void handleGoHome()}
         >
-          <HomeIcon className="h-5 w-5" />
+          <HomeIcon className="fm-h-5 fm-w-5" />
         </ToolButton>
       </div>
 
-      <div className="mx-2 flex-1">
+      <div className="fm-mx-2 fm-flex-1">
         <AddressBar
           path={path}
           folders={Array.from(folderByPath.values())}
@@ -141,7 +141,7 @@ const ToolBar: React.FC<ToolBarProps> = ({ onReload, toolBarToolRender }) => {
         />
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="fm-flex fm-items-center fm-gap-1">
         {custom ?? doms.map((Dom, index) => <Dom key={index} />)}
       </div>
     </div>
