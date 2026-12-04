@@ -1,0 +1,58 @@
+/*
+ * 宿主页面的「真实冲突」样式（默认启用）
+ * ------------------------------------------------------------------
+ * 场景还原：宿主自己也是一个 Tailwind 项目，页面上到处是 .flex / .h-5 / .w-12 …
+ * 这些无前缀类名如果命中组件库内部元素，就会把组件样式改坏。
+ *
+ * 【预期】组件库改用 fm- 前缀后，下面这些规则一律命中不到组件库内部，
+ *        组件外观保持正常。这正是 prefix 方案要解决的问题。
+ *
+ * 注意：此文件在 main.tsx 中晚于组件库 CSS 加载，模拟最坏情况。
+ */
+
+/* 宿主自己的布局类（与组件库的 .fm-flex 等不冲突，但旧版会冲突） */
+.flex {
+  display: block !important;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255, 0, 0, 0.08),
+     rgba(255, 0, 0, 0.08) 6px,
+    transparent 6px,
+    transparent 12px
+  ) !important;
+}
+
+.h-5 {
+  height: 99px !important;
+}
+
+.w-5 {
+  width: 99px !important;
+}
+
+.gap-2 {
+  gap: 99px !important;
+}
+
+.items-center {
+  align-items: flex-start !important;
+}
+
+/*
+ * 【关键场景】宿主常见的全局元素选择器。
+ * 这类规则几乎出现在所有真实项目里（reset、排版、全局 box-sizing 等）。
+ * 历史上组件库 CSS 被 @layer 包裹时，连这种普通规则都打不过，
+ * 会让组件大片外观在真实项目中随机失效。
+ *
+ * 这里用属性级的温和写法，避免真的破坏页面布局；
+ * 断言部分用独立的探针节点验证机制本身。
+ */
+.file-mng * {
+  --host-touched: 1;
+}
+
+/* 组件库公开钩子：允许宿主定制（预期行为，不是 bug） */
+.file-mng {
+  outline: 2px dashed rgb(168, 85, 247);
+  outline-offset: -2px;
+}

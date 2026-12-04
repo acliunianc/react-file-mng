@@ -24,6 +24,13 @@ React 文件管理器组件，支持列表/网格视图、拖拽移动、上传�
 npm install react-file-mng
 ```
 
+> **样式隔离**：本组件的所有 Tailwind 类名都带 `fm-` 前缀，并关闭了 `preflight`，
+> 因此不会与宿主项目的 Tailwind 类名互相污染。使用时记得引入样式：
+
+```tsx
+import "react-file-mng/index.css";
+```
+
 ## Usage
 
 ```tsx
@@ -236,12 +243,18 @@ interface SeparatorItem {
 
 ## Development
 
+本仓库是 pnpm workspace。`example/` 是其中的测试项目，通过
+`"react-file-mng": "workspace:*"` 链接到库本身，走真实 `exports` 解析。
+
 ```shell
-pnpm install
+pnpm install     # 一次安装库与 example/ 的依赖
 pnpm typecheck   # tsc --noEmit
 pnpm lint        # eslint
 pnpm test        # vitest
 pnpm build       # rollup
+
+# 启动样式隔离测试项目（需先 pnpm build）
+pnpm --filter file-mng-playground dev
 ```
 
 ## License
