@@ -95,6 +95,7 @@ const FileManagerComp = ({
   actionRef,
   style,
   customIcons,
+  defaultIcons,
   onNavigate,
   onDoubleClickItem,
   onPaste,
@@ -480,6 +481,7 @@ const FileManagerComp = ({
                     onRename={handleRenameCommit}
                     onMove={onMove}
                     customIcons={customIcons}
+                    defaultIcons={defaultIcons}
                   />
                 ) : (
                   <FileGrid
@@ -488,6 +490,7 @@ const FileManagerComp = ({
                     onRename={handleRenameCommit}
                     onMove={onMove}
                     customIcons={customIcons}
+                    defaultIcons={defaultIcons}
                   />
                 )}
               </div>

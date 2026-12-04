@@ -8,4 +8,5 @@ export { createId } from "./id";
 export { cn } from "./cn";
 export { normalizeShortcut, getShortcutFromEvent } from "./shortcut";
 export { resolveFileExtension, findCustomIcon } from "./icon";
+export { resolveDefaultIcon } from "./defaultIcons";
 export { sortFileItems } from "./sort";

@@ -19,6 +19,7 @@ export interface FileViewProps {
   onRename?: (file: FileItem, value: string) => Promise<unknown>;
   onMove?: (from: FileItem, to: FileItem, files: FileItem[]) => Promise<unknown>;
   customIcons?: CustomIcon[];
+  defaultIcons?: boolean;
 }
 
 const COLUMNS: { field: SortField; label: string; width: string }[] = [
@@ -34,6 +35,7 @@ const FileList: React.FC<FileViewProps> = ({
   onRename,
   onMove,
   customIcons,
+  defaultIcons,
 }) => {
   const { currentFolder, currentChildren, sortConfig, setSortConfig } =
     useFileData();
@@ -169,7 +171,11 @@ const FileList: React.FC<FileViewProps> = ({
               onDragEnd={handleDragEnd}
             >
               <div className="fm-flex fm-h-6 fm-w-6 fm-items-center fm-justify-center">
-                <FileIcon file={file} customIcons={customIcons} />
+                <FileIcon
+                  file={file}
+                  customIcons={customIcons}
+                  defaultIcons={defaultIcons}
+                />
               </div>
 
               {isRenaming ? (

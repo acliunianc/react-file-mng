@@ -16,6 +16,7 @@ const FileGrid: React.FC<FileViewProps> = ({
   onRename,
   onMove,
   customIcons,
+  defaultIcons,
 }) => {
   const { currentFolder, currentChildren } = useFileData();
   const {
@@ -108,6 +109,7 @@ const FileGrid: React.FC<FileViewProps> = ({
                   <FileIcon
                     file={file}
                     customIcons={customIcons}
+                    defaultIcons={defaultIcons}
                     variant="grid"
                   />
                 </div>

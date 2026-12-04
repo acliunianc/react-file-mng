@@ -149,6 +149,12 @@ export interface FileManagerProps {
   actionRef?: MutableRefObject<FileManagerAction | undefined>;
   style?: CSSProperties;
   customIcons?: CustomIcon[];
+  /**
+   * 是否启用内置的扩展名图标表（默认 true）。
+   * 开启后常见文件类型会自动显示对应图标，无需自己找图标；
+   * 传 false 退回「图片 / 其他文档」的两级兜底。`customIcons` 始终优先。
+   */
+  defaultIcons?: boolean;
   /** 导航（进入文件夹 / 地址栏跳转）时触发 */
   onNavigate?: (file: FileItem | null, path: string) => Promise<unknown>;
   onDoubleClickItem?: (file: FileItem | null, path: string) => Promise<unknown>;

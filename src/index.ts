@@ -30,3 +30,11 @@ export {
   normalizePath,
   sortFileItems,
 } from "./utils";
+
+// 内置扩展名图标表：既可直接使用，也可作为编写 customIcons 的参考
+export {
+  defaultIconPresets,
+  getDefaultIconPreset,
+  hasDefaultIcon,
+  resolveDefaultIcon,
+} from "./utils/defaultIcons";
