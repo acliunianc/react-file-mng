@@ -28,12 +28,29 @@ const normalizeShortcut = (shortcut: string): string => {
     .join("+");
 };
 
+/** 判断事件目标是否是可编辑元素（输入框、文本域、可编辑区域），此时应保留浏览器默认的快捷键行为（如 Ctrl+A 全选文字） */
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tagName = target.tagName;
+  if (tagName === "INPUT") {
+    const type = (target as HTMLInputElement).type;
+    // 非文本类 input（如 checkbox/radio/range）不处理文本选择，允许快捷键生效
+    return !["checkbox", "radio", "button", "submit", "reset", "range", "file", "color"].includes(
+      type
+    );
+  }
+  return tagName === "TEXTAREA" || tagName === "SELECT";
+}
+
 /** 判断是否应在当前文件管理器实例内响应快捷键（仅当页面可见且事件目标在容器内时拦截，避免影响用户其他区域、缓存、后台页等默认行为） */
 function shouldHandleShortcut(
   e: KeyboardEvent,
   containerRef?: RefObject<HTMLDivElement | null>
 ): boolean {
   if (document.visibilityState !== "visible") return false;
+  // 在输入框/文本域/可编辑区域内，不拦截快捷键，保留原生行为
+  if (isEditableTarget(e.target)) return false;
   if (!containerRef?.current) return true;
   const target = e.target as Node | null;
   if (!target) return false;
